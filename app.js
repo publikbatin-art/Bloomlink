@@ -1,7 +1,7 @@
 /**
  * TEMAPELKAN URL WEB APP (/exec) DARI GOOGLE APPS SCRIPT ANDA DI SINI:
  */
-const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwCONiGPa9NaL0q7EoUcHqguJ71yM4s88ihW_brPV0Z2lHG51WJK06PG3j3fSxhftL3gA/exec';
+const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwh35kW9xnNw4n47TV3Y7DjL7wDxPe8njYFVqZeI1AGnZgrmJBkWrGJ6ImwtKl5PeL1/exec';
 
 const AppState = {
   draftGift: null,
