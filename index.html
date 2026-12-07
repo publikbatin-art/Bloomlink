@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>BloomLink — Send a Little Happiness</title>
+  <link rel="icon" href="https://emojicdn.elk.sh/🌸">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+  <div id="global-loader" class="loader-overlay hidden" role="alert" aria-busy="true">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <p id="loader-text">Merangkai kebahagiaan...</p>
+    </div>
+  </div>
+
+  <header id="main-header" class="navbar">
+    <div class="container nav-content">
+      <a href="/" class="brand" onclick="navigateTo('landing'); return false;">
+        <span class="brand-icon">🌸</span>
+        <span class="brand-name">BloomLink</span>
+      </a>
+      <nav class="nav-actions">
+        <button type="button" class="btn-text" onclick="navigateTo('landing')">Beranda</button>
+        <button type="button" class="btn-text" onclick="navigateTo('admin')">Dashboard</button>
+        <button type="button" class="btn-primary btn-sm" onclick="navigateTo('creator')">Buat Hadiah</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app-container">
+    <!-- 1. LANDING PAGE -->
+    <section id="view-landing" class="view active">
+      <div class="container hero-section">
+        <div class="hero-badge">✨ Digital Gift Experience Platform</div>
+        <h1 class="hero-title">Send a Little <span>Happiness</span> Through Digital Blooms</h1>
+        <p class="hero-subtitle">
+          Kirimkan buket bunga digital interaktif, surat personal, dan kejutan manis yang mekar langsung di layar orang tersayang—cukup dengan satu tautan unik.
+        </p>
+        <div class="hero-cta-group">
+          <button type="button" class="btn-primary btn-lg" onclick="navigateTo('creator')">💐 Buat Hadiah Sekarang</button>
+          <button type="button" class="btn-secondary btn-lg" onclick="openDemoGift()">👀 Lihat Contoh Hadiah</button>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="showcase-card">
+            <div class="showcase-header">
+              <span class="pill">🌹 Rose Theme</span>
+              <span class="pill">💌 Love Letter</span>
+            </div>
+            <div class="showcase-flower" id="landing-flower-preview"></div>
+            <p class="showcase-quote">"Terima kasih sudah selalu ada di setiap langkahku. Semoga hari ini seindah bunga yang mekar untukmu."</p>
+            <span class="showcase-sender">— Dari Seseorang yang Menyanyangimu</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container features-section">
+        <h2 class="section-title">Cara Kerja BloomLink</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>1. Pilih Tema & Bunga</h3>
+            <p>Sesuaikan kategori acara dan pilih bunga bermakna mulai dari Rose, Tulip, Sunflower, Sakura, hingga Peony.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✍️</div>
+            <h3>2. Tulis Pesan Hangat</h3>
+            <p>Sematkan nama penerima, pesan dari hati, dan pilih efek animasi pembuka serta alunan melodi lembut.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔗</div>
+            <h3>3. Bagikan Tautan Unik</h3>
+            <p>Dapatkan tautan pribadi yang siap dikirim via WhatsApp. Penerima langsung membukanya tanpa perlu login.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GIFT CREATOR -->
+    <section id="view-creator" class="view hidden">
+      <div class="container creator-wrapper">
+        <div class="section-header">
+          <button type="button" class="btn-back" onclick="navigateTo('landing')">← Kembali</button>
+          <h2>Rangkai Hadiah Digitalmu</h2>
+          <p>Isi detail di bawah ini untuk menciptakan pengalaman kejutan yang tak terlupakan.</p>
+        </div>
+
+        <form id="gift-form" class="creator-form" onsubmit="handlePreviewSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">1. Pilih Kategori Hadiah</label>
+            <div class="chip-grid" id="category-selector">
+              <label class="chip-option"><input type="radio" name="category" value="Flower Gift" checked><span>💐 Flower Gift</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Birthday Surprise"><span>🎂 Birthday Surprise</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Love Letter"><span>💌 Love Letter</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Thank You"><span>🙏 Thank You</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Graduation"><span>🎓 Graduation</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Apology"><span>🕊️ Apology</span></label>
+              <label class="chip-option"><input type="radio" name="category" value="Special Moments"><span>✨ Special Moments</span></label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">2. Pilih Tema Bunga</label>
+            <div class="theme-grid" id="theme-selector">
+              <label class="theme-card"><input type="radio" name="flowerTheme" value="Rose" checked><div class="theme-box"><span class="theme-emoji">🌹</span><strong>Rose</strong><small>Cinta & Kasih</small></div></label>
+              <label class="theme-card"><input type="radio" name="flowerTheme" value="Tulip"><div class="theme-box"><span class="theme-emoji">🌷</span><strong>Tulip</strong><small>Ketulusan</small></div></label>
+              <label class="theme-card"><input type="radio" name="flowerTheme" value="Sunflower"><div class="theme-box"><span class="theme-emoji">🌻</span><strong>Sunflower</strong><small>Semangat & Ceria</small></div></label>
+              <label class="theme-card"><input type="radio" name="flowerTheme" value="Sakura"><div class="theme-box"><span class="theme-emoji">🌸</span><strong>Sakura</strong><small>Keindahan Lembut</small></div></label>
+              <label class="theme-card"><input type="radio" name="flowerTheme" value="Peony"><div class="theme-box"><span class="theme-emoji">🌺</span><strong>Peony</strong><small>Kehormatan & Doa</small></div></label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="senderName" class="form-label">3. Nama Pengirim <span class="req">*</span></label>
+              <input type="text" id="senderName" name="senderName" class="form-input" placeholder="Contoh: Raka" maxlength="50" required>
+            </div>
+            <div class="form-group">
+              <label for="recipientName" class="form-label">4. Nama Penerima <span class="req">*</span></label>
+              <input type="text" id="recipientName" name="recipientName" class="form-input" placeholder="Contoh: Nadya" maxlength="50" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="label-between">
+              <label for="message" class="form-label">5. Pesan Personal <span class="req">*</span></label>
+              <span id="char-counter" class="char-counter">0 / 600</span>
+            </div>
+            <textarea id="message" name="message" class="form-textarea" rows="5" placeholder="Tuliskan ucapan hangat, doa, atau perasaanmu di sini..." maxlength="600" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="animation" class="form-label">6. Gaya Animasi Pembuka</label>
+              <select id="animation" name="animation" class="form-select">
+                <option value="bloom_petals">🌸 Bunga Mekar & Kelopak Jatuh</option>
+                <option value="envelope_bloom">💌 Amplop Terbuka & Bunga Mekar</option>
+                <option value="birthday_confetti">🎉 Kejutan Ulang Tahun & Konfeti</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">7. Melodi Latar Lembut</label>
+              <label class="toggle-card">
+                <input type="checkbox" id="musicEnabled" name="musicEnabled" checked>
+                <span class="toggle-text">🎵 Aktifkan kotak musik lembut saat hadiah dibuka</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary btn-lg btn-block">👁️ Pratinjau Hadiah Sebelum Simpan</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 3. PREVIEW HADIAH -->
+    <section id="view-preview" class="view hidden">
+      <div class="container preview-wrapper">
+        <div class="preview-banner"><span>Mode Pratinjau — Beginilah tampilan yang akan dilihat penerima</span></div>
+        <div id="preview-stage" class="gift-stage-card"></div>
+        <div class="preview-actions">
+          <button type="button" class="btn-secondary btn-lg" onclick="navigateTo('creator')">✏️ Edit Kembali</button>
+          <button type="button" class="btn-primary btn-lg" onclick="submitGiftToServer()">✨ Simpan & Buat Tautan Unik</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. HALAMAN SUKSES & SHARE -->
+    <section id="view-success" class="view hidden">
+      <div class="container success-wrapper">
+        <div class="success-card">
+          <div class="success-icon">🎉</div>
+          <h2>Hadiah Digitalmu Siap Dikirim!</h2>
+          <p>Bagikan tautan unik di bawah ini kepada <strong id="success-recipient">Penerima</strong>. Tidak perlu login untuk membukanya.</p>
+          <div class="link-box">
+            <input type="text" id="generated-link" readonly aria-label="Tautan Hadiah Unik">
+            <button type="button" class="btn-primary" onclick="copyGiftLink()">📋 Salin</button>
+          </div>
+          <div class="share-buttons">
+            <a id="whatsapp-share-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-lg">💬 Kirim via WhatsApp</a>
+            <button type="button" class="btn-secondary btn-lg" onclick="openCreatedGift()">🎁 Buka Hadiah Sekarang</button>
+          </div>
+          <div class="success-footer">
+            <button type="button" class="btn-text" onclick="resetCreatorAndGo()">+ Buat Hadiah Lainnya</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HALAMAN PENERIMA -->
+    <section id="view-receiver" class="view hidden">
+      <div class="container receiver-wrapper">
+        <div id="receiver-envelope-stage" class="envelope-stage">
+          <div class="envelope-wrapper" onclick="openGiftExperience()" role="button" tabindex="0" aria-label="Buka Hadiah">
+            <div class="envelope-body">
+              <div class="wax-seal">🌸</div>
+              <p class="envelope-label">Sebuah Kejutan Spesial Untuk</p>
+              <h2 id="env-recipient-name" class="envelope-recipient">Kamu</h2>
+              <span class="envelope-cta">Ketuk untuk Membuka Hadiah</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="receiver-gift-stage" class="gift-stage-card hidden">
+          <div class="gift-top-controls">
+            <span id="rec-category-badge" class="pill">💐 Flower Gift</span>
+            <button type="button" id="audio-toggle-btn" class="btn-icon hidden" onclick="toggleBackgroundMusic()">🔊 Musik Aktif</button>
+          </div>
+          <div id="rec-flower-container" class="flower-bloom-container"></div>
+          <div class="letter-content">
+            <p class="letter-greeting">Untuk <strong id="rec-recipient">Penerima</strong>,</p>
+            <div id="rec-message" class="letter-body"></div>
+            <p class="letter-signoff">Dengan hangat,<br><strong id="rec-sender">Pengirim</strong></p>
+          </div>
+          <div class="receiver-interactions">
+            <button type="button" class="btn-secondary" onclick="triggerPetalShower()">🌸 Taburkan Kelopak Lagi</button>
+            <button type="button" class="btn-primary" onclick="replyWithGift()">💌 Balas dengan Hadiah</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. HALAMAN TIDAK DITEMUKAN (404) -->
+    <section id="view-not-found" class="view hidden">
+      <div class="container not-found-wrapper">
+        <div class="not-found-card">
+          <div class="nf-icon">🥀</div>
+          <h2>Hadiah Tidak Ditemukan</h2>
+          <p id="nf-reason">Tautan hadiah ini mungkin tidak valid, telah kedaluwarsa, atau sudah dihapus oleh pembuatnya.</p>
+          <button type="button" class="btn-primary btn-lg" onclick="navigateTo('creator')">🌱 Buat Hadiah Baru Sekarang</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. DASHBOARD PEMILIK -->
+    <section id="view-admin" class="view hidden">
+      <div class="container admin-wrapper">
+        <div class="section-header">
+          <h2>Dashboard Pemilik BloomLink</h2>
+          <p>Kelola seluruh hadiah digital yang tersimpan di database Google Sheets.</p>
+        </div>
+
+        <div id="admin-login-box" class="admin-auth-card">
+          <form onsubmit="handleAdminLogin(event)">
+            <label for="adminTokenInput" class="form-label">Masukkan Admin Secret Token</label>
+            <p class="help-text">Token ini disimpan di <code>PropertiesService</code> Google Apps Script.</p>
+            <div class="auth-row">
+              <input type="password" id="adminTokenInput" class="form-input" placeholder="Masukkan token rahasia..." required>
+              <button type="submit" class="btn-primary">Masuk</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="admin-dashboard-content" class="hidden">
+          <div class="admin-toolbar">
+            <div class="admin-stats">Total Hadiah Aktif: <strong id="admin-total-count">0</strong></div>
+            <div class="admin-actions">
+              <button type="button" class="btn-secondary btn-sm" onclick="refreshAdminGifts()">🔄 Segarkan</button>
+              <button type="button" class="btn-text btn-sm" onclick="logoutAdmin()">Keluar</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Kode</th>
+                  <th>Dari → Untuk</th>
+                  <th>Kategori & Tema</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-gifts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>BloomLink</strong> — Send a Little Happiness. Dibuat dengan ketulusan.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
